@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  geoserver:
+    image: docker.osgeo.org/geoserver:2.28.x
+    platform: linux/amd64
+    container_name: geoserver
+    ports:
+      - "8080:8080"
+    environment:
+      - GEOSERVER_JAVA_OPTS=-Xms1g -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+UseJVMCICompiler
+      - GEOSERVER_DATA_DIR=/opt/geoserver_data
+      - GEOSERVER_ADMIN_USER=admin
+      - GEOSERVER_ADMIN_PASSWORD=geoserver
+      - JAVA_OPTS=-Djava.awt.headless=true -Dfile.encoding=UTF-8
+    volumes:
+      - geoserver_data:/opt/geoserver_data
+      - ./data:/opt/geoserver_data/data
+      - ./logs:/opt/geoserver_data/logs
+    networks:
+      - geoserver_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/geoserver/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # # Optional: Add a database for GeoServer
+  # postgres:
+  #   image: postgres:15
+  #   container_name: geoserver_postgres
+  #   environment:
+  #     - POSTGRES_DB=geoserver
+  #     - POSTGRES_USER=geoserver
+  #     - POSTGRES_PASSWORD=geoserver
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - geoserver_network
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U geoserver"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+
+  # # Optional: Add pgAdmin for database management
+  # pgadmin:
+  #   image: dpage/pgadmin4:latest
+  #   container_name: geoserver_pgadmin
+  #   environment:
+  #     - PGADMIN_DEFAULT_EMAIL=admin@example.com
+  #     - PGADMIN_DEFAULT_PASSWORD=admin
+  #   ports:
+  #     - "8081:80"
+  #   volumes:
+  #     - pgadmin_data:/var/lib/pgadmin
+  #   networks:
+  #     - geoserver_network
+  #   restart: unless-stopped
+  #   depends_on:
+  #     - postgres
+
+volumes:
+  geoserver_data:
+    driver: local
+  # postgres_data:
+  #   driver: local
+  # pgadmin_data:
+  #   driver: local
+
+networks:
+  geoserver_network:
+    driver: bridge

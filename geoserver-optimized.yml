@@ -1,0 +1,46 @@
+# GeoServer Performance Optimization Configuration
+# Place this file in ./config/geoserver-optimized.yml
+
+# Global Settings
+global:
+  settings:
+    # Disable unnecessary services
+    services:
+      wms: true
+      wfs: true
+      wcs: false
+      wmts: true
+      wps: false
+      csw: false
+    
+    # Performance optimizations
+    performance:
+      # Reduce memory usage
+      maxMemoryUsage: 0.75
+      # Enable caching
+      cacheEnabled: true
+      cacheSize: 100
+      # Reduce logging
+      logLevel: WARN
+      
+    # JAI settings for better performance
+    jai:
+      enabled: true
+      native: true
+      memoryThreshold: 0.75
+      
+    # Rendering optimizations
+    rendering:
+      # Use native rendering when possible
+      nativeRendering: true
+      # Reduce image quality for faster rendering
+      imageQuality: 0.8
+      # Enable antialiasing
+      antialiasing: true
+      
+    # Security optimizations
+    security:
+      # Disable unnecessary security features
+      csrfEnabled: false
+      # Reduce session timeout
+      sessionTimeout: 30

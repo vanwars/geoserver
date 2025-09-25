@@ -1,0 +1,36 @@
+# Override file for development
+# This file is automatically loaded by docker-compose
+# Use this for development-specific configurations
+
+version: '3.8'
+
+services:
+  geoserver:
+    platform: linux/amd64
+    ports:
+      - "8080:8080"
+    volumes:
+      # Mount local data directory for development
+      - ./data:/opt/geoserver_data/data
+      - ./logs:/opt/geoserver_data/logs
+      # Mount configuration files
+      - ./config:/opt/geoserver_data/config
+    environment:
+      - GEOSERVER_JAVA_OPTS=-Xms512m -Xmx1g -XX:+UseG1GC -XX:MaxGCPauseMillis=200
+      - GEOSERVER_ADMIN_USER=admin
+      - GEOSERVER_ADMIN_PASSWORD=geoserver
+      - JAVA_OPTS=-Djava.awt.headless=true -Dfile.encoding=UTF-8
+    # Enable debug logging
+    command: >
+      sh -c "
+        echo 'Starting GeoServer in development mode...' &&
+        /opt/geoserver/bin/startup.sh
+      "
+
+  # postgres:
+  #   ports:
+  #     - "5432:5432"
+  #   environment:
+  #     - POSTGRES_DB=geoserver_dev
+  #     - POSTGRES_USER=geoserver
+  #     - POSTGRES_PASSWORD=geoserver

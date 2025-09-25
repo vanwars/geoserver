@@ -1,0 +1,51 @@
+# Optimized Docker Compose for ARM64 (Apple Silicon)
+# Use this instead of the main docker-compose.yml for better performance
+
+version: '3.8'
+
+services:
+  geoserver:
+    image: docker.osgeo.org/geoserver:2.28.x
+    platform: linux/amd64
+    container_name: geoserver_arm64
+    ports:
+      - "8080:8080"
+    environment:
+      # Optimized JVM settings for ARM64 emulation
+      - GEOSERVER_JAVA_OPTS=-Xms512m -Xmx1g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+UseStringDeduplication -XX:+OptimizeStringConcat
+      - GEOSERVER_DATA_DIR=/opt/geoserver_data
+      - GEOSERVER_ADMIN_USER=admin
+      - GEOSERVER_ADMIN_PASSWORD=geoserver
+      - JAVA_OPTS=-Djava.awt.headless=true -Dfile.encoding=UTF-8 -Djava.security.egd=file:/dev/./urandom
+      # Disable unnecessary features for better performance
+      - GEOSERVER_DISABLE_WEB_INTERFACE=false
+      - GEOSERVER_DISABLE_REST_API=false
+    volumes:
+      - geoserver_data:/opt/geoserver_data
+      - ./data:/opt/geoserver_data/data
+      - ./logs:/opt/geoserver_data/logs
+      - ./config:/opt/geoserver_data/config
+    networks:
+      - geoserver_network
+    restart: unless-stopped
+    # Resource limits for better performance
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+        reservations:
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/geoserver/"]
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 120s
+
+volumes:
+  geoserver_data:
+    driver: local
+
+networks:
+  geoserver_network:
+    driver: bridge
