@@ -29,5 +29,5 @@ If you want zoom level z = 3, x = 4, y = 2:
 http://localhost:8080/geoserver/gwc/service/tms/1.0.0/ne:coastlines@WebMercatorQuad@png/3/4/2.png
 
 
-# Map Projections
-We want EPSG:3857 ()
+# CORS
+On Docker: `cd /usr/local/tomcat/webapps/geoserver/WEB-INF`
