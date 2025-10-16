@@ -31,3 +31,10 @@ http://localhost:8080/geoserver/gwc/service/tms/1.0.0/ne:coastlines@WebMercatorQ
 
 # CORS
 On Docker: `cd /usr/local/tomcat/webapps/geoserver/WEB-INF`
+
+
+To install vim on Docker, change the /tmp permissions:
+
+```
+chmod 1777 /tmp
+```
